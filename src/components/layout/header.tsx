@@ -1,0 +1,35 @@
+"use client";
+
+import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
+import { Button } from "@/components/ui/button";
+
+export default function AppHeader() {
+  return (
+    <header className="hidden md:flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
+      <h1 className="text-2xl font-bold text-blue-700 dark:text-blue-400">
+        LiveChat
+      </h1>
+
+      <div className="flex items-center gap-4">
+        <SignedIn>
+          <UserButton
+            appearance={{
+              elements: {
+                avatarBox: "w-8 h-8",
+                userButtonPopoverCard: "shadow-lg",
+              },
+            }}
+          />
+        </SignedIn>
+
+        <SignedOut>
+          <SignInButton mode="modal">
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+              Sign In
+            </Button>
+          </SignInButton>
+        </SignedOut>
+      </div>
+    </header>
+  );
+}
