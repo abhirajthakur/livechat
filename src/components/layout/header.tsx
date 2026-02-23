@@ -9,7 +9,7 @@ export default function AppHeader() {
   const { user } = useUser();
 
   return (
-    <header className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950">
+    <header className="flex items-center justify-between h-16 px-6 border-b border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 shadow-sm">
       <h1 className="text-2xl font-bold text-blue-700 dark:text-blue-400">
         LiveChat
       </h1>
