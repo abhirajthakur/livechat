@@ -5,6 +5,27 @@ export default defineSchema({
   users: defineTable({
     name: v.string(),
     email: v.string(),
+    image: v.string(),
     clerkId: v.string(),
-  }).index("by_clerkId", ["clerkId"]),
+  })
+    .index("by_clerkId", ["clerkId"])
+    .searchIndex("search_name", { searchField: "name" }),
+
+  conversations: defineTable({
+    key: v.string(),
+    participantIds: v.array(v.id("users")),
+    lastMessageText: v.optional(v.string()),
+    lastMessageAt: v.optional(v.number()),
+  })
+    .index("by_key", ["key"])
+    .index("by_participantIds", ["participantIds"]),
+
+  messages: defineTable({
+    conversationId: v.id("conversations"),
+    senderId: v.id("users"),
+    body: v.string(),
+    createdAt: v.number(),
+  })
+    .index("by_conversation", ["conversationId"])
+    .index("by_conversation_createdAt", ["conversationId", "createdAt"]),
 });
