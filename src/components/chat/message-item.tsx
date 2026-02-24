@@ -8,20 +8,39 @@ export function MessageItem({ text, timestamp, isOwn }: MessageItemProps) {
   const date = new Date(timestamp);
   const now = new Date();
 
-  const isToday = date.toDateString() === now.toDateString();
+  const isToday =
+    date.getDate() === now.getDate() &&
+    date.getMonth() === now.getMonth() &&
+    date.getFullYear() === now.getFullYear();
 
-  const formatted = isToday
-    ? date.toLocaleTimeString([], {
-        hour: "2-digit",
-        minute: "2-digit",
-      })
-    : date.toLocaleString([], {
-        month: "short",
-        day: "numeric",
-        year: date.getFullYear() !== now.getFullYear() ? "numeric" : undefined,
-        hour: "2-digit",
-        minute: "2-digit",
-      });
+  const isThisYear = date.getFullYear() === now.getFullYear();
+
+  let formatted: string;
+
+  if (isToday) {
+    // Today - time only
+    formatted = date.toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } else if (isThisYear) {
+    // This year - month, day, time
+    formatted = date.toLocaleString([], {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } else {
+    // Different year - month, day, year, time
+    formatted = date.toLocaleString([], {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  }
 
   return (
     <div className={`flex ${isOwn ? "justify-end" : "justify-start"} mb-4`}>
