@@ -1,5 +1,5 @@
-import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { mutation, query } from "./_generated/server";
 
 export const store = mutation({
   args: {},
@@ -20,6 +20,7 @@ export const store = mutation({
       name: identity.name ?? "Anonymous",
       email: identity.email ?? "anonymous@livechat.com",
       image: identity.pictureUrl ?? "",
+      isOnline: true,
       clerkId: identity.subject,
     });
   },
@@ -53,15 +54,37 @@ export const getUserById = query({
 });
 
 export const searchUsers = query({
-  args: { search: v.string(), currentUserId: v.id("users") },
+  args: { search: v.string() },
   handler: async (ctx, args) => {
     if (!args.search.trim()) return [];
-
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return [];
+    const currentUser = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+    if (!currentUser) return [];
     const users = await ctx.db
       .query("users")
       .withSearchIndex("search_name", (q) => q.search("name", args.search))
       .take(10);
+    return users.filter((u) => u._id !== currentUser._id);
+  },
+});
 
-    return users.filter((u) => u._id !== args.currentUserId);
+export const setOnlineStatus = mutation({
+  args: { isOnline: v.boolean() },
+  handler: async (ctx, args) => {
+    const identity = await ctx.auth.getUserIdentity();
+    if (!identity) return;
+
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerkId", (q) => q.eq("clerkId", identity.subject))
+      .unique();
+
+    if (!user) return;
+
+    await ctx.db.patch(user._id, { isOnline: args.isOnline });
   },
 });

@@ -6,6 +6,7 @@ export default defineSchema({
     name: v.string(),
     email: v.string(),
     image: v.string(),
+    isOnline: v.boolean(),
     clerkId: v.string(),
   })
     .index("by_clerkId", ["clerkId"])
@@ -28,4 +29,12 @@ export default defineSchema({
   })
     .index("by_conversation", ["conversationId"])
     .index("by_conversation_createdAt", ["conversationId", "createdAt"]),
+
+  readReceipts: defineTable({
+    conversationId: v.id("conversations"),
+    userId: v.id("users"),
+    lastReadAt: v.number(),
+  })
+    .index("by_conversation_user", ["conversationId", "userId"])
+    .index("by_user", ["userId"]),
 });
