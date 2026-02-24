@@ -1,17 +1,19 @@
 "use client";
 
 import { ChatPanel } from "@/components/chat/chat-panel";
+import AppHeader from "@/components/layout/header";
 import { Sidebar } from "@/components/sidebar/sidebar";
+import { useStoreUser } from "@/hooks/useStoreUser";
+import { cn } from "@/lib/utils";
 import { useUser } from "@clerk/nextjs";
-import { useQuery } from "convex/react";
-import { useState } from "react";
+import { useMutation, useQuery } from "convex/react";
+import { useEffect, useState } from "react";
 import { api } from "../../convex/_generated/api";
 import { Id } from "../../convex/_generated/dataModel";
-import AppHeader from "@/components/layout/header";
 
 export default function Home() {
   const { user } = useUser();
-
+  const { isLoading, isAuthenticated } = useStoreUser();
   const [selectedUserId, setSelectedUserId] = useState<Id<"users"> | null>(
     null,
   );
@@ -25,27 +27,40 @@ export default function Home() {
 
   const currentUserConvex = useQuery(
     api.users.getUserByClerkId,
-    user ? { clerkId: user.id } : "skip",
+    isAuthenticated && user ? { clerkId: user.id } : "skip",
   );
 
-  if (!currentUserConvex) {
+  const setOnlineStatus = useMutation(api.users.setOnlineStatus);
+
+  useEffect(() => {
+    setOnlineStatus({ isOnline: true });
+    const handleUnload = () => setOnlineStatus({ isOnline: false });
+    window.addEventListener("beforeunload", handleUnload);
+    return () => {
+      setOnlineStatus({ isOnline: false });
+      window.removeEventListener("beforeunload", handleUnload);
+    };
+  }, [currentUserConvex?._id]);
+
+  if (isLoading || !currentUserConvex) {
     return (
       <div className="flex items-center justify-center h-screen">
-        Loading...
+        <p className="text-muted-foreground">Loading...</p>
       </div>
     );
   }
+
   const currentUserId = currentUserConvex._id;
 
   return (
-    <div className="flex flex-col h-screen bg-background">
+    <div className="flex flex-col h-screen bg-background overflow-hidden">
       <AppHeader />
-      <div className="flex flex-1 overflow-hidden">
-        {/* Sidebar */}
+      <div className="flex flex-1 min-h-0">
         <div
-          className={`${
-            isMobileViewingChat ? "hidden" : "flex"
-          } md:flex flex-col`}
+          className={cn(
+            "md:flex w-full md:w-80 flex-col shrink-0",
+            isMobileViewingChat ? "hidden" : "flex",
+          )}
         >
           <Sidebar
             currentUserConvexId={currentUserId}
@@ -55,12 +70,11 @@ export default function Home() {
             onSelectUser={handleSelectUser}
           />
         </div>
-
-        {/* Chat Panel */}
         <div
-          className={`${
-            isMobileViewingChat ? "flex" : "hidden"
-          } md:flex flex-col flex-1`}
+          className={cn(
+            "md:flex flex-col flex-1 min-w-0 min-h-0",
+            isMobileViewingChat ? "flex" : "hidden",
+          )}
         >
           <ChatPanel
             selectedUserConvexId={selectedUserId}
